@@ -4,31 +4,31 @@ import { playElmoVoice, type VoiceScene } from '../utils/elmoVoice';
 import { Confetti } from './ui';
 
 /**
- * 替换真实 Elmo 图片:把图片放到 public/elmo.png 即可,
- * 或直接改这里的链接。加载失败自动回退到内置红色小怪兽 SVG,绝不破图。
+ * Swap in a real Elmo photo by dropping an image at public/elmo.png,
+ * or editing the URL below. Falls back to the built-in red furry monster SVG if it fails to load.
  */
 export const ELMO_IMAGE_URL = '/elmo.png';
 
 const SCENE_SHOW: Record<VoiceScene, { anim: string; lines: string[] }> = {
   poke: {
     anim: 'animate-elmo-poke',
-    lines: ['嘿嘿,好痒好痒~', '再戳就要唱歌啦!', 'Elmo 元气满满,随时待命!'],
+    lines: ['Hee hee, that tickles~', 'Oops, you found me!', 'Elmo is on watch duty, ready for action!'],
   },
   checkin: {
     anim: 'animate-elmo-hop',
-    lines: ['又推进一步,真棒!', 'Elmo 看到你努力啦!', '打卡成功,继续保持这个节奏!'],
+    lines: ['Another step forward — great job!', 'Elmo sees you working hard!', "Checked in! Keep this rhythm going!"],
   },
   cheer: {
     anim: 'animate-elmo-cheer',
-    lines: ['大功告成!Elmo 为你骄傲!', '太漂亮啦!今晚必须加个鸡腿!'],
+    lines: ["All done! Elmo is so proud of you!", 'Fantastic! You definitely earned a treat tonight!'],
   },
   hurry: {
     anim: 'animate-elmo-shake',
-    lines: ['快到截止日啦,Elmo 搓手手中!', '别刷手机啦,快去瞅一眼任务!', '大事不妙,再不动手 Elmo 要跳起来了!'],
+    lines: ["Deadline's close — Elmo is wringing his paws!", 'Stop scrolling and go peek at your task!', 'Uh oh, move soon or Elmo is going to bounce right off the walls!'],
   },
   snooze: {
     anim: 'animate-elmo-sway',
-    lines: ['好吧好吧,这个借口 Elmo 记下了', '明天一定要动手哦,拉钩!', 'Elmo 无奈摊手,但还是选择相信你'],
+    lines: ["Fine, fine — Elmo has noted that excuse down", "Promise you'll start tomorrow — pinky swear!", 'Elmo shrugs dramatically… but chooses to believe you'],
   },
 };
 
@@ -36,17 +36,14 @@ interface Props {
   scene: VoiceScene | null;
   muted: boolean;
   onClose: () => void;
-  /** 覆盖默认随机台词(如完成时传入随机夸夸语录) */
+  /** Override the default random line (e.g. pass a praise quote for the cheer scene) */
   lineOverride?: string | null;
 }
 
 export function ElmoPopStage({ scene, muted, onClose, lineOverride }: Props) {
-  // 用 key 重置图片回退状态:每次新演出都重新尝试真实图片
   const figure = scene ? <ElmoStageFigure key={scene} size={150} /> : null;
   if (!scene) return null;
-  return (
-    <PopStageInner scene={scene} muted={muted} onClose={onClose} figure={figure} lineOverride={lineOverride} />
-  );
+  return <PopStageInner scene={scene} muted={muted} onClose={onClose} figure={figure} lineOverride={lineOverride} />;
 }
 
 function PopStageInner({
@@ -70,11 +67,9 @@ function PopStageInner({
     setLine(lineOverride ?? show.lines[Math.floor(Math.random() * show.lines.length)]);
     const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
     if (muted) {
-      // 静音:不发声,但动画和台词照常,稍后自动收起
       later(onClose, 2000);
     } else {
       playElmoVoice(scene, () => later(onClose, 1500));
-      // 保险丝:语音事件异常时也保证浮层不会永久卡住
       later(onClose, 10000);
     }
     const list = timers.current;
@@ -91,7 +86,7 @@ function PopStageInner({
           onClick={(e) => e.stopPropagation()}
         >
           <p className="mb-1 text-sm font-bold text-elmo">
-            {scene === 'hurry' ? '⚠️ Elmo 紧急通报' : '🐾 Elmo 小剧场'}
+            {scene === 'hurry' ? "⚠️ Elmo's Urgent Bulletin" : "🐾 Elmo's Little Theater"}
           </p>
           <div className="mx-auto mb-4 flex justify-center">
             <div className={show.anim}>{figure}</div>
@@ -101,7 +96,7 @@ function PopStageInner({
             onClick={onClose}
             className="w-full rounded-2xl bg-elmo px-6 py-4 text-lg font-bold text-white shadow-md transition-transform active:scale-[0.97]"
           >
-            知道了
+            Got it!
           </button>
         </div>
       </div>
@@ -109,7 +104,7 @@ function PopStageInner({
   );
 }
 
-/** 真实图片优先,加载失败无缝回退到内置 SVG 插画 */
+/** Real photo first, seamless fallback to the built-in SVG illustration */
 function ElmoStageFigure({ size }: { size: number }) {
   const [failed, setFailed] = useState(false);
   if (failed || !ELMO_IMAGE_URL) {

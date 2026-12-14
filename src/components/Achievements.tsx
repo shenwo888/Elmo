@@ -28,13 +28,13 @@ export function Achievements({ allTasks, doneTasks, onRestore, onImported }: Pro
     const existing: Task[] = [];
     const result = await importJSON(file, existing);
     if (result < 0) {
-      setMsg('❌ 这个文件不是 Elmo 的备份,换一个试试?');
+      setMsg("❌ That doesn't look like an Elmo backup file — try another one?");
     } else if (result === 0) {
-      setMsg('备份里的任务都已经在这里啦,没有需要导入的新任务。');
+      setMsg('Everything in that backup is already here — no new tasks to restore.');
     } else {
       onImported(result);
       existing.forEach(onRestore);
-      setMsg(`✅ 成功找回 ${result} 个任务,Elmo 帮你放回看板了!`);
+      setMsg(`✅ Restored ${result} task${result === 1 ? '' : 's'} — Elmo put them back on your board!`);
     }
     if (fileRef.current) fileRef.current.value = '';
   };
@@ -47,7 +47,7 @@ export function Achievements({ allTasks, doneTasks, onRestore, onImported }: Pro
       setCustomFlags((prev) => ({ ...prev, [scene]: true }));
       playElmoVoice(scene as never);
     };
-    reader.onerror = () => setMsg('这个音频文件读不出来,换一个试试?');
+    reader.onerror = () => setMsg("That audio file couldn't be read — try another one?");
     reader.readAsDataURL(file);
   };
 
@@ -55,9 +55,9 @@ export function Achievements({ allTasks, doneTasks, onRestore, onImported }: Pro
     <div className="space-y-6">
       <div className="rounded-3xl bg-white p-6 text-center shadow-card">
         <p className="mb-1 text-5xl">🏆</p>
-        <h2 className="text-2xl font-bold text-charcoal">已完成 {doneTasks.length} 个任务</h2>
+        <h2 className="text-2xl font-bold text-charcoal">{doneTasks.length} task{doneTasks.length === 1 ? '' : 's'} completed</h2>
         <p className="mt-1 text-base text-charcoal/60">
-          {doneTasks.length === 0 ? '完成第一个任务后,这里会亮起小奖杯!' : '每一面奖杯都是 Elmo 陪你打下的江山!'}
+          {doneTasks.length === 0 ? 'Finish your first task and a little trophy will light up here!' : 'Every trophy is a victory Elmo helped you win!'}
         </p>
       </div>
 
@@ -67,27 +67,27 @@ export function Achievements({ allTasks, doneTasks, onRestore, onImported }: Pro
             <h3 className="text-lg font-bold text-charcoal">🏅 {t.title}</h3>
           </div>
           <p className="mt-1 text-base text-charcoal/60">
-            截止 {t.dueDate}
-            {t.completedAt && ` · ${formatDateCN(t.completedAt.slice(0, 10))}完成`}
-            {` · 推进打卡 ${t.checkIns} 次`}
+            Due {t.dueDate}
+            {t.completedAt && ` · completed ${formatDateCN(t.completedAt.slice(0, 10))}`}
+            {` · ${t.checkIns} check-in${t.checkIns === 1 ? '' : 's'}`}
           </p>
           <div className="mt-3">
             <BigButton variant="ghost" onClick={() => onRestore(t)}>
-              ↩️ 找回这个任务
+              ↩️ Bring this task back
             </BigButton>
           </div>
         </div>
       ))}
 
-      {/* Elmo 语音包试听与本地测试 */}
+      {/* Elmo voice pack preview & local testing */}
       <div className="rounded-3xl bg-white p-6 shadow-card">
-        <h2 className="mb-1 text-xl font-bold text-charcoal">🔊 Elmo 语音包试听与本地测试</h2>
+        <h2 className="mb-1 text-xl font-bold text-charcoal">🔊 Elmo Voice Pack — Preview & Local Testing</h2>
         <p className="mb-4 text-base text-charcoal/60">
-          每个场景可以点「试听」直接播放;想用自己生成的语音,选本地音频文件(.mp3 / .wav / .ogg)即可替换并立刻试听。
+          Tap "Preview" to hear each scene, or pick a local audio file (.mp3 / .wav / .ogg) to swap in your own voice and hear it right away.
         </p>
         <p className="mb-4 rounded-2xl bg-sunshine-pale p-3 text-base font-bold leading-relaxed text-charcoal">
-          💡 本地音频仅作当前浏览器本机试听测试;正式上线前请将 5 个 mp3 放入 public/audio/、Elmo 图片放入
-          public/elmo.png 后再部署。
+          💡 Local audio is for preview in this browser only. Before going live for everyone, drop the 5 mp3 files into
+          public/audio/ and the Elmo image into public/elmo.png, then deploy.
         </p>
         <ul className="space-y-3">
           {VOICE_SCENES.map((v) => {
@@ -98,14 +98,14 @@ export function Achievements({ allTasks, doneTasks, onRestore, onImported }: Pro
                   <div>
                     <p className="text-lg font-bold text-charcoal">
                       {v.label}
-                      {custom && <span className="ml-2 rounded-full bg-moss px-2 py-0.5 text-xs text-white">已用本地音频</span>}
+                      {custom && <span className="ml-2 rounded-full bg-moss px-2 py-0.5 text-xs text-white">Using local audio</span>}
                     </p>
                     <p className="text-base text-charcoal/60">{v.desc}</p>
                   </div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <BigButton variant="sunshine" onClick={() => playElmoVoice(v.scene)}>
-                    ▶️ 试听
+                    ▶️ Preview
                   </BigButton>
                   <BigButton
                     variant="ghost"
@@ -118,7 +118,7 @@ export function Achievements({ allTasks, doneTasks, onRestore, onImported }: Pro
                       }
                     }}
                   >
-                    {custom ? '🗑️ 恢复默认' : '📁 选本地音频测试'}
+                    {custom ? '🗑️ Reset to default' : '📁 Pick local audio'}
                   </BigButton>
                 </div>
                 <input
@@ -138,16 +138,16 @@ export function Achievements({ allTasks, doneTasks, onRestore, onImported }: Pro
       </div>
 
       <div className="rounded-3xl bg-white p-6 shadow-card">
-        <h2 className="mb-2 text-xl font-bold text-charcoal">🗄️ 数据备份</h2>
+        <h2 className="mb-2 text-xl font-bold text-charcoal">🗄️ Data Backup</h2>
         <p className="mb-4 text-base text-charcoal/60">
-          所有任务都保存在这台手机的浏览器里。换手机或清理浏览器前,记得先导出备份文件哦。
+          All tasks are stored in this phone's browser. Before switching phones or clearing browser data, export a backup file first.
         </p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <BigButton variant="primary" onClick={() => exportJSON(allTasks)}>
-            ⬇️ 导出备份文件
+            ⬇️ Export backup file
           </BigButton>
           <BigButton variant="sunshine" onClick={() => fileRef.current?.click()}>
-            ⬆️ 导入备份文件
+            ⬆️ Import backup file
           </BigButton>
         </div>
         <input

@@ -18,9 +18,9 @@ export function Board({ urgent, steady, daysUntil, nextLabel, onCheckIn, onSync,
     return (
       <div className="rounded-3xl bg-white p-10 text-center shadow-card">
         <p className="mb-3 text-6xl">🎉</p>
-        <h2 className="mb-2 text-2xl font-bold text-charcoal">所有工作都清空啦!</h2>
-        <p className="mb-6 text-lg text-charcoal/60">Elmo 竖起了大拇指,去喝杯茶休息一下吧~</p>
-        <BigButton onClick={onAdd}>➕ 记一个新任务</BigButton>
+        <h2 className="mb-2 text-2xl font-bold text-charcoal">Your plate is clear!</h2>
+        <p className="mb-6 text-lg text-charcoal/60">Elmo gives you a big thumbs up — go enjoy a nice cup of tea~</p>
+        <BigButton onClick={onAdd}>➕ Add a New Task</BigButton>
       </div>
     );
   }
@@ -28,10 +28,10 @@ export function Board({ urgent, steady, daysUntil, nextLabel, onCheckIn, onSync,
     <div className="space-y-8">
       <section>
         <h2 className="mb-3 flex items-center gap-2 text-xl font-bold text-charcoal">
-          🔥 火烧眉毛 <span className="text-sm font-normal text-elmo">超期 / 3 天内到期</span>
+          🔥 On the Brink <span className="text-sm font-normal text-elmo">overdue / due within 3 days</span>
         </h2>
         {urgent.length === 0 ? (
-          <p className="rounded-2xl bg-white/70 p-4 text-charcoal/50">没有火烧眉毛的任务,继续保持!</p>
+          <p className="rounded-2xl bg-white/70 p-4 text-charcoal/50">Nothing on the brink — keep it up!</p>
         ) : (
           <div className="space-y-3">
             {urgent.map((t) => (
@@ -42,10 +42,10 @@ export function Board({ urgent, steady, daysUntil, nextLabel, onCheckIn, onSync,
       </section>
       <section>
         <h2 className="mb-3 flex items-center gap-2 text-xl font-bold text-charcoal">
-          ⏳ 稳步推进中 <span className="text-sm font-normal text-charcoal/50">长周期任务</span>
+          ⏳ Steady Progress <span className="text-sm font-normal text-charcoal/50">longer-cycle tasks</span>
         </h2>
         {steady.length === 0 ? (
-          <p className="rounded-2xl bg-white/70 p-4 text-charcoal/50">这里暂时空着,加个长周期任务让 Elmo 帮你拆解吧。</p>
+          <p className="rounded-2xl bg-white/70 p-4 text-charcoal/50">Nothing here yet — add a long-cycle task and let Elmo break it down for you.</p>
         ) : (
           <div className="space-y-3">
             {steady.map((t) => (
@@ -77,7 +77,7 @@ function TaskCard({
 }) {
   const d = daysUntil(task);
   const overdue = d < 0;
-  const daysText = overdue ? `已超期 ${-d} 天` : d === 0 ? '今天到期' : `还有 ${d} 天`;
+  const daysText = overdue ? `${-d} day${-d === 1 ? '' : 's'} overdue` : d === 0 ? 'Due today' : `${d} day${d === 1 ? '' : 's'} left`;
   return (
     <div
       className={`rounded-3xl bg-white p-5 shadow-card transition-transform active:scale-[0.99] ${
@@ -94,20 +94,20 @@ function TaskCard({
           {daysText}
         </span>
       </div>
-      <p className="text-base text-charcoal/60">截止 {task.dueDate} · 下一个检查日:{nextLabel(task)}</p>
+      <p className="text-base text-charcoal/60">Due {task.dueDate} · Next check-in: {nextLabel(task)}</p>
       {task.note && <p className="mt-2 rounded-xl bg-elmo-mist p-3 text-base text-charcoal/70">{task.note}</p>}
       {task.checkIns > 0 && (
-        <p className="mt-2 text-sm font-bold text-moss">🐾 已推进打卡 {task.checkIns} 次</p>
+        <p className="mt-2 text-sm font-bold text-moss">🐾 Checked in {task.checkIns} time{task.checkIns === 1 ? '' : 's'}</p>
       )}
       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
         <BigButton variant="ghost" onClick={() => onCheckIn(task.id)}>
-          推进打卡 +1
+          Check In +1
         </BigButton>
         <BigButton variant="sunshine" onClick={() => onSync(task)}>
-          📅 同步日历
+          📅 Sync to Calendar
         </BigButton>
         <BigButton variant="moss" onClick={() => onDone(task)}>
-          大功告成
+          All Done!
         </BigButton>
       </div>
     </div>

@@ -3,7 +3,7 @@ import type { MoodInfo } from '../types';
 import { ElmoAvatar } from './ElmoAvatar';
 import { Volume2, VolumeX } from 'lucide-react';
 
-const POKE_BUBBLES = ['嘿嘿,好痒好痒~', '哎呀,被你发现了!', 'Elmo 在认真盯梢哦!', '再戳就要唱歌啦!'];
+const POKE_BUBBLES = ['Hee hee, that tickles~', 'Oops, you found me!', 'Elmo is on watch duty!', 'Keep poking and I will start singing!'];
 
 interface Props {
   info: MoodInfo;
@@ -37,7 +37,7 @@ export function MoodBoard({ info, days, muted, onToggleMute, onPoke }: Props) {
         <div className="relative shrink-0">
           <button
             onClick={handlePoke}
-            aria-label="戳一戳 Elmo"
+            aria-label="Poke Elmo"
             className={`block rounded-full bg-white/25 p-1 shadow-card transition-transform active:scale-90 ${
               poked ? 'animate-bounce' : ''
             }`}
@@ -51,7 +51,7 @@ export function MoodBoard({ info, days, muted, onToggleMute, onPoke }: Props) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-extrabold leading-tight drop-shadow-sm">Elmo工作小管家</h1>
+          <h1 className="text-2xl font-extrabold leading-tight drop-shadow-sm">Elmo Task Buddy</h1>
           <p className="mt-1 text-base font-bold text-white/95">
             {info.emoji} {info.title}
           </p>
@@ -59,18 +59,18 @@ export function MoodBoard({ info, days, muted, onToggleMute, onPoke }: Props) {
         </div>
         <button
           onClick={onToggleMute}
-          aria-label={muted ? '开启语音' : '静音语音'}
+          aria-label={muted ? 'Turn voice on' : 'Mute voice'}
           className={`flex shrink-0 flex-col items-center gap-0.5 rounded-2xl bg-white/20 px-3 py-2 text-xs font-bold text-white transition-colors active:scale-95 ${
             muted ? 'opacity-70' : ''
           }`}
         >
           {muted ? <VolumeX size={24} /> : <Volume2 size={24} />}
-          {muted ? '已静音' : '语音开启'}
+          {muted ? 'Muted' : 'Voice On'}
         </button>
       </div>
       <div className="mx-auto mt-4 flex max-w-2xl gap-2 text-center text-sm font-bold">
-        <span className="flex-1 rounded-full bg-white/20 px-3 py-1">超期 {days.overdue}</span>
-        <span className="flex-1 rounded-full bg-white/20 px-3 py-1">3天内到期 {days.soon}</span>
+        <span className="flex-1 rounded-full bg-white/20 px-3 py-1">Overdue: {days.overdue}</span>
+        <span className="flex-1 rounded-full bg-white/20 px-3 py-1">Due in 3 days: {days.soon}</span>
       </div>
     </header>
   );

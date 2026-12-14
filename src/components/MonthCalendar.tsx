@@ -3,7 +3,7 @@ import type { Task } from '../types';
 import { BigButton } from './ui';
 import { daysUntil, formatDateCN, toDateKey } from '../lib/taskEngine';
 
-const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 interface DayMark {
   key: string;
@@ -59,10 +59,10 @@ export function MonthCalendar({ tasks, onSync, onDone, onAddForDate }: Props) {
   };
 
   const kindShort: Record<string, string> = {
-    progress: '进度核对',
-    sprint: '冲刺提醒',
-    final: '最终交付',
-    wake: '长周期唤醒',
+    progress: 'Progress check',
+    sprint: 'Sprint reminder',
+    final: 'Final delivery',
+    wake: 'Long-cycle nudge',
   };
 
   const selDue = selected ? grid.find((c) => c.key === selected)?.dueTasks ?? [] : [];
@@ -72,13 +72,13 @@ export function MonthCalendar({ tasks, onSync, onDone, onAddForDate }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between rounded-2xl bg-white p-3 shadow-card">
-        <button onClick={() => shift(-1)} className="rounded-xl px-4 py-2 text-2xl font-bold text-elmo active:bg-elmo-pale" aria-label="上个月">
+        <button onClick={() => shift(-1)} className="rounded-xl px-4 py-2 text-2xl font-bold text-elmo active:bg-elmo-pale" aria-label="Previous month">
           ‹
         </button>
         <h2 className="text-2xl font-bold text-charcoal">
-          {view.y} 年 {view.m + 1} 月
+          {view.y} · {view.m + 1}
         </h2>
-        <button onClick={() => shift(1)} className="rounded-xl px-4 py-2 text-2xl font-bold text-elmo active:bg-elmo-pale" aria-label="下个月">
+        <button onClick={() => shift(1)} className="rounded-xl px-4 py-2 text-2xl font-bold text-elmo active:bg-elmo-pale" aria-label="Next month">
           ›
         </button>
       </div>
@@ -115,8 +115,8 @@ export function MonthCalendar({ tasks, onSync, onDone, onAddForDate }: Props) {
                 }`}
               >
                 {c.day}
-                {hasDue && <span className="block text-[10px] leading-tight">截止</span>}
-                {!hasDue && hasMs && <span className="block text-[10px] leading-tight">检查</span>}
+                {hasDue && <span className="block text-[10px] leading-tight">Due</span>}
+                {!hasDue && hasMs && <span className="block text-[10px] leading-tight">Check</span>}
               </button>
             );
           })}
@@ -132,7 +132,7 @@ export function MonthCalendar({ tasks, onSync, onDone, onAddForDate }: Props) {
                 onClick={() => onAddForDate(selected)}
                 className="shrink-0 rounded-full bg-elmo px-4 py-2 text-base font-bold text-white active:scale-95"
               >
-                + 在这一天添加新工作
+                + Add a task for this day
               </button>
             )}
           </div>
@@ -140,22 +140,22 @@ export function MonthCalendar({ tasks, onSync, onDone, onAddForDate }: Props) {
           {!hasAny ? (
             <div className="py-4 text-center">
               <p className="text-4xl">🌊</p>
-              <p className="mt-2 text-lg text-charcoal/60">这一天风平浪静,没有安排任务哦~</p>
+              <p className="mt-2 text-lg text-charcoal/60">Smooth seas on this day — nothing scheduled~</p>
             </div>
           ) : (
             <ul className="space-y-3">
               {selDue.map((t) => (
                 <li key={`due-${t.id}`} className="rounded-2xl border-2 border-elmo bg-elmo-mist p-4">
-                  <p className="text-base font-bold text-elmo">🏁 最终截止日(Due Date)</p>
+                  <p className="text-base font-bold text-elmo">🏁 Final Due Date</p>
                   <p className="mt-1 text-lg font-bold text-charcoal">{t.title}</p>
                   {t.note && <p className="mt-1 rounded-xl bg-white/80 p-2 text-base text-charcoal/70">{t.note}</p>}
-                  {daysUntil(t.dueDate) < 0 && <p className="mt-1 text-base font-bold text-elmo">⚠️ 此任务已超期</p>}
+                  {daysUntil(t.dueDate) < 0 && <p className="mt-1 text-base font-bold text-elmo">⚠️ This task is overdue</p>}
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <BigButton variant="sunshine" onClick={() => onSync(t)}>
-                      📅 同步日历
+                      📅 Sync to Calendar
                     </BigButton>
                     <BigButton variant="moss" onClick={() => onDone(t)}>
-                      大功告成
+                      All Done!
                     </BigButton>
                   </div>
                 </li>
@@ -165,16 +165,16 @@ export function MonthCalendar({ tasks, onSync, onDone, onAddForDate }: Props) {
                 const kindText = ms.map((m) => `${kindShort[m.kind] ?? m.kind} ${m.time}`).join(' / ');
                 return (
                   <li key={`ms-${t.id}`} className="rounded-2xl border-2 border-sunshine bg-sunshine-pale/50 p-4">
-                    <p className="text-base font-bold text-sunshine-deep">⏰ 检查日 · {kindText}</p>
+                    <p className="text-base font-bold text-sunshine-deep">⏰ Check-in day · {kindText}</p>
                     <p className="mt-1 text-lg font-bold text-charcoal">{t.title}</p>
                     {t.note && <p className="mt-1 rounded-xl bg-white/80 p-2 text-base text-charcoal/70">{t.note}</p>}
-                    <p className="mt-1 text-base text-charcoal/60">最终截止 {t.dueDate}</p>
+                    <p className="mt-1 text-base text-charcoal/60">Final due {t.dueDate}</p>
                     <div className="mt-3 grid grid-cols-2 gap-2">
                       <BigButton variant="sunshine" onClick={() => onSync(t)}>
-                        📅 同步日历
+                        📅 Sync to Calendar
                       </BigButton>
                       <BigButton variant="moss" onClick={() => onDone(t)}>
-                        大功告成
+                        All Done!
                       </BigButton>
                     </div>
                   </li>
@@ -185,7 +185,7 @@ export function MonthCalendar({ tasks, onSync, onDone, onAddForDate }: Props) {
         </div>
       )}
       <p className="text-center text-base text-charcoal/40">
-        点红点是截止日,点黄点是 Elmo 检查日;点任意日期都能看当天安排
+        Red = due day, yellow = Elmo check-in day; tap any date to see its plan
       </p>
     </div>
   );

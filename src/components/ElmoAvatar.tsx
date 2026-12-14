@@ -35,7 +35,7 @@ function ElmoSvgAvatar({ size, mood }: { size: number; mood: string }) {
       height={size}
       viewBox="0 0 280 280"
       role="img"
-      aria-label="Elmo 小怪兽"
+      aria-label="Elmo the furry monster"
       className={panicking ? 'animate-wiggle' : 'animate-breathe'}
     >
       <defs>

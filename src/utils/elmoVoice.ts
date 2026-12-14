@@ -13,11 +13,11 @@ export interface VoiceSceneMeta {
 }
 
 export const VOICE_SCENES: VoiceSceneMeta[] = [
-  { scene: 'poke', label: '戳一戳', desc: '点顶部 Elmo 头像时的小反应', path: '/audio/elmo-poke.mp3' },
-  { scene: 'checkin', label: '打卡鼓励', desc: '推进打卡 +1 时的夸夸', path: '/audio/elmo-checkin.mp3' },
-  { scene: 'cheer', label: '完成庆祝', desc: '大功告成时的欢呼', path: '/audio/elmo-cheer.mp3' },
-  { scene: 'hurry', label: '催促提醒', desc: '临近到期/超期时的催催', path: '/audio/elmo-hurry.mp3' },
-  { scene: 'snooze', label: '顺延吐槽', desc: '选借口顺延时的嫌弃', path: '/audio/elmo-snooze.mp3' },
+  { scene: 'poke', label: 'Poke', desc: 'When you tap the Elmo avatar up top', path: '/audio/elmo-poke.mp3' },
+  { scene: 'checkin', label: 'Check-In Cheer', desc: 'When you tap Check In +1', path: '/audio/elmo-checkin.mp3' },
+  { scene: 'cheer', label: 'Victory Cheer', desc: 'When a task is All Done!', path: '/audio/elmo-cheer.mp3' },
+  { scene: 'hurry', label: 'Hurry-Up Nudge', desc: 'When something is due soon or overdue', path: '/audio/elmo-hurry.mp3' },
+  { scene: 'snooze', label: 'Snooze Tease', desc: 'When you snooze with a funny excuse', path: '/audio/elmo-snooze.mp3' },
 ];
 
 const MUTE_KEY = 'elmo-work-assistant.voiceMuted';

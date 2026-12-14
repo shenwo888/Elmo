@@ -2,7 +2,7 @@ import type { Task } from '../types';
 import { Modal, BigButton } from './ui';
 import { formatDateCN, daysUntil } from '../lib/taskEngine';
 
-/** 新任务保存成功 + 一键同步日历的弹窗 */
+/** Post-save success modal with all computed reminder dates + calendar export CTA */
 export function SyncModal({
   task,
   onClose,
@@ -18,16 +18,16 @@ export function SyncModal({
       <div className="p-6">
         <div className="mb-4 text-center">
           <p className="text-5xl">🎊</p>
-          <h2 className="mt-2 text-2xl font-extrabold text-charcoal">任务已保存!</h2>
+          <h2 className="mt-2 text-2xl font-extrabold text-charcoal">Task saved!</h2>
           <p className="mt-1 text-lg text-charcoal/70">
-            Elmo 已经帮你把「{task.title}」拆成了 {task.milestones.length} 个提醒节点:
+            Elmo broke "{task.title}" into {task.milestones.length} reminder node{task.milestones.length === 1 ? '' : 's'}:
           </p>
         </div>
         <ul className="mb-5 space-y-2">
           {task.milestones.map((m) => (
             <li key={m.id} className="rounded-2xl bg-elmo-mist px-4 py-3">
               <p className="text-base font-bold text-charcoal">
-                📅 {formatDateCN(m.date)} {m.time}
+                📅 {formatDateCN(m.date)} at {m.time}
               </p>
               <p className="text-base text-charcoal/70">{m.label}</p>
             </li>
@@ -35,21 +35,21 @@ export function SyncModal({
         </ul>
         <div className="space-y-2">
           <BigButton onClick={() => onSync(task)} className="!text-2xl !py-5 animate-breathe">
-            📅 一键添加到 Apple 日历(开启锁屏闹钟)
+            📅 Add All to Apple Calendar (Lock-Screen Alarms)
           </BigButton>
           <BigButton variant="ghost" onClick={onClose}>
-            稍后再说
+            Maybe later
           </BigButton>
         </div>
         <p className="mt-3 text-center text-sm text-charcoal/50">
-          点击后 iPhone 会弹出系统日历确认页,点"全部添加"即可。每个提醒都会提前 15 分钟和准点各响一次铃。
+          On iPhone, tapping this opens the system calendar prompt — tap "Add All" to finish. Each reminder rings twice: 15 minutes ahead and on time.
         </p>
       </div>
     </Modal>
   );
 }
 
-/** 每日首次打开的《Elmo 今日工作通报》 */
+/** Daily-first-open briefing from Elmo */
 export function DailyReportModal({
   tasks,
   onAck,
@@ -67,36 +67,35 @@ export function DailyReportModal({
       <div className="p-6">
         <div className="mb-4 text-center">
           <p className="text-5xl">📢</p>
-          <h2 className="mt-2 text-2xl font-extrabold text-charcoal">Elmo 今日工作通报</h2>
+          <h2 className="mt-2 text-2xl font-extrabold text-charcoal">Elmo's Daily Work Briefing</h2>
         </div>
         <ul className="mb-5 space-y-3">
           {tasks.map((t) => {
             const d = daysUntil(t.dueDate);
-            const tone =
-              d < 0 ? 'bg-elmo text-white' : 'bg-sunshine-pale text-charcoal';
+            const tone = d < 0 ? 'bg-elmo text-white' : 'bg-sunshine-pale text-charcoal';
             return (
               <li key={t.id} className={`rounded-2xl p-4 ${tone}`}>
                 <p className="text-lg font-bold">{t.title}</p>
                 <p className="mt-1 text-base">
                   {d < 0
-                    ? `已经超期 ${-d} 天,截止 ${t.dueDate},Elmo 很着急!`
+                    ? `It's ${-d} day${-d === 1 ? '' : 's'} overdue (due ${t.dueDate}) — Elmo is worried!`
                     : d === 0
-                      ? '今天就是截止日,加把劲冲一冲!'
-                      : `明天就到期啦(截止 ${t.dueDate}),今天务必推进!`}
+                      ? "Due today — one last push and it's done!"
+                      : `Due tomorrow (${t.dueDate}) — today is the day to move it forward!`}
                 </p>
                 <div className="mt-3 grid grid-cols-1 gap-2">
                   <button
                     onClick={onHurry}
                     className="w-full rounded-xl bg-white/90 px-4 py-3 text-base font-bold text-charcoal active:scale-[0.98]"
                   >
-                    🔊 听 Elmo 催一催
+                    🔊 Hear Elmo's hurry-up nudge
                   </button>
                   {d < 0 && (
                     <button
                       onClick={() => onPostpone(t.id)}
                       className="w-full rounded-xl bg-white/90 px-4 py-3 text-base font-bold text-charcoal active:scale-[0.98]"
                     >
-                      😮‍💨 顺延 1 天(借口:{t.postponedDate ? '已用过,这次真得办了' : '可选搞笑借口'})
+                      😮‍💨 Snooze 1 day (excuse: {t.postponedDate ? 'already used one — for real this time' : 'pick a funny excuse'})
                     </button>
                   )}
                 </div>
@@ -105,25 +104,8 @@ export function DailyReportModal({
           })}
         </ul>
         <BigButton onClick={onAck} className="!py-5">
-          💪 收到,马上去办
+          💪 Got it — on it now!
         </BigButton>
-      </div>
-    </Modal>
-  );
-}
-
-/** 完成任务时的夸夸弹窗 */
-export function PraiseModal({ quote, onClose }: { quote: string | null; onClose: () => void }) {
-  if (!quote) return null;
-  return (
-    <Modal show onClose={onClose}>
-      <div className="p-8 text-center">
-        <p className="text-6xl">🎉</p>
-        <h2 className="mt-3 text-2xl font-extrabold text-charcoal">大功告成!</h2>
-        <p className="mt-3 text-lg leading-relaxed text-charcoal/80">{quote}</p>
-        <div className="mt-6">
-          <BigButton onClick={onClose}>谢谢 Elmo!</BigButton>
-        </div>
       </div>
     </Modal>
   );

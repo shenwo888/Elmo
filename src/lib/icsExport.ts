@@ -58,12 +58,12 @@ function foldLine(line: string): string {
 
 function eventLines(idx: number, task: Task, m: Milestone): string[] {
   const emoji = KIND_EMOJI[m.kind];
-  const summary = `${emoji} Elmo提醒:${m.label}`;
+  const summary = `${emoji} Elmo reminder: ${m.label}`;
   const desc =
-    `任务:${task.title}\n` +
-    `最终截止:${task.dueDate}\n` +
-    (task.note ? `备注:${task.note}\n` : '') +
-    `—— 来自 Elmo 工作小管家,今天也顺手做一点吧!`;
+    `Task: ${task.title}\n` +
+    `Final due date: ${task.dueDate}\n` +
+    (task.note ? `Notes: ${task.note}\n` : '') +
+    `— from Elmo Task Buddy. A little today beats a lot tomorrow!`;
   const dtEnd = toICSDateTime(m.date, shiftTime(m.time, m.kind === 'final' ? 60 : 30));
   return [
     'BEGIN:VEVENT',
@@ -76,12 +76,12 @@ function eventLines(idx: number, task: Task, m: Milestone): string[] {
     'BEGIN:VALARM',
     'TRIGGER;RELATED=START:-PT15M',
     'ACTION:DISPLAY',
-    foldLine(`DESCRIPTION:${escapeICS(`⏰ 提前 15 分钟:${summary}`)}`),
+    foldLine(`DESCRIPTION:${escapeICS(`⏰ 15 minutes ahead: ${summary}`)}`),
     'END:VALARM',
     'BEGIN:VALARM',
     'TRIGGER;RELATED=START:PT0S',
     'ACTION:DISPLAY',
-    foldLine(`DESCRIPTION:${escapeICS(`🔔 准点响铃:${summary}`)}`),
+    foldLine(`DESCRIPTION:${escapeICS(`🔔 On-time bell: ${summary}`)}`),
     'END:VALARM',
     'END:VEVENT',
   ];
@@ -101,7 +101,7 @@ export function buildICS(task: Task): string {
     'PRODID:-//Elmo Work Assistant//CN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:Elmo工作小管家',
+    'X-WR-CALNAME:Elmo Task Buddy',
     'X-WR-TIMEZONE:Asia/Shanghai',
     'BEGIN:VTIMEZONE',
     'TZID:Asia/Shanghai',
@@ -128,7 +128,7 @@ export function exportTaskToCalendar(task: Task): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Elmo提醒-${task.title.replace(/[\\/:*?"<>|]/g, '_')}.ics`;
+  a.download = `ElmoReminder-${task.title.replace(/[\\/:*?"<>|]/g, '_')}.ics`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
